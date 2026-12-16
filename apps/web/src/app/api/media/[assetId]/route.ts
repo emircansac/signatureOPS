@@ -3,11 +3,11 @@ import { prisma } from "@signatureops/db";
 import { appBaseUrl, getServerEnv, r2Configured } from "@/env";
 import { r2ObjectKeyFromUrl } from "@/lib/media-url";
 import { createR2S3Client } from "@/lib/r2-client";
-import { resolvePublicAssetUrl } from "@/lib/asset-url";
+import { isPrivateObjectHost, resolvePublicAssetUrl } from "@/lib/asset-url";
 
 export const runtime = "nodejs";
 
-const ASSET_ID_RE = /^[a-z0-9]{8,}$/i;
+const ASSET_ID_RE = /^[a-z0-9-]{8,}$/i;
 
 function isRedirectable(url: string): boolean {
   return (
@@ -37,7 +37,7 @@ export async function GET(
   }
 
   const publicUrl = resolvePublicAssetUrl(asset.url, appBaseUrl());
-  if (isRedirectable(publicUrl)) {
+  if (isRedirectable(publicUrl) && !isPrivateObjectHost(publicUrl)) {
     return Response.redirect(publicUrl, 302);
   }
 

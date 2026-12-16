@@ -22,6 +22,18 @@ describe("compileImageUrl", () => {
       "https://app.example.com/api/media/clogo1",
     );
   });
+
+  it("does not embed r2.dev in mail HTML because that host is not publicly fetchable", () => {
+    expect(
+      compileImageUrl(
+        {
+          id: "clogo1",
+          url: "https://pub-abc.r2.dev/org1/logo.png",
+        },
+        "https://app.example.com",
+      ),
+    ).toBe("https://app.example.com/api/media/clogo1");
+  });
 });
 
 describe("resolvePublicAssetUrl", () => {

@@ -30,7 +30,23 @@ export function isAllowedAssetUrl(url: string, production: boolean): boolean {
   return false;
 }
 
+function hostnameOf(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/** r2.dev public hostnames 404/TLS-fail unless the bucket allowlist is on; S3 API hosts need keys. */
+export function isPrivateObjectHost(url: string): boolean {
+  const host = hostnameOf(url);
+  if (!host) return false;
+  return host === "r2.dev" || host.endsWith(".r2.dev") || host.endsWith(".r2.cloudflarestorage.com");
+}
+
 function isDirectFetchUrl(url: string): boolean {
+  if (isPrivateObjectHost(url)) return false;
   return (
     url.startsWith("https://") ||
     url.startsWith("http://localhost") ||
@@ -38,7 +54,7 @@ function isDirectFetchUrl(url: string): boolean {
   );
 }
 
-/** URL written into compiled signature HTML so mail clients skip /api/media. */
+/** URL written into compiled signature HTML. Custom CDN stays direct; R2.dev goes through /api/media. */
 export function compileImageUrl(
   asset: { id: string; url: string },
   baseUrl?: string,
