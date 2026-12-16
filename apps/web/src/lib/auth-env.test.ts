@@ -14,6 +14,18 @@ describe("sanitizeAuthEnv", () => {
     expect(env.AUTH_TRUST_HOST).toBe("true");
   });
 
+  it("drops localhost AUTH_URL on Netlify so Auth.js can trust the request host", () => {
+    const env: NodeJS.ProcessEnv = {
+      NETLIFY: "true",
+      AUTH_URL: "http://localhost:3000",
+      NEXTAUTH_URL: "http://localhost:3000",
+    };
+    sanitizeAuthEnv(env);
+    expect(env.AUTH_URL).toBeUndefined();
+    expect(env.NEXTAUTH_URL).toBeUndefined();
+    expect(env.AUTH_TRUST_HOST).toBe("true");
+  });
+
   it("keeps a public AUTH_URL", () => {
     const env: NodeJS.ProcessEnv = {
       VERCEL: "1",
