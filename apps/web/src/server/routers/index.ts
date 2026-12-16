@@ -11,7 +11,6 @@ import {
 } from "@signatureops/schema";
 import { onboardingProcedure, protectedProcedure, publicProcedure, signedInProcedure, superAdminProcedure, router, type TRPCContext } from "../trpc";
 import { isAllowedAssetUrl } from "@/lib/asset-url";
-import { probeImagePixelSize } from "@/lib/process-image";
 import { connectionsRouter, deployRouter, invitesRouter } from "./ops";
 import { hashToken } from "@/lib/crypto-token";
 import { joinableEmailDomain, normalizeEmail } from "@/lib/email-domain";
@@ -840,6 +839,7 @@ export const assetsRouter = router({
       let width = input.width;
       let height = input.height;
       if (!width || !height) {
+        const { probeImagePixelSize } = await import("@/lib/process-image");
         const probed = await probeImagePixelSize(input.url);
         if (probed) {
           width = probed.width;

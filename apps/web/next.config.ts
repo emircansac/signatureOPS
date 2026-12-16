@@ -31,6 +31,15 @@ const nextConfig: NextConfig = {
     "inngest",
     "sharp",
   ],
+  outputFileTracingIncludes: {
+    "/*": [
+      "../../node_modules/.prisma/client/**",
+      "../../node_modules/@prisma/client/**",
+      "../../node_modules/.pnpm/@prisma+client@*/node_modules/.prisma/client/**",
+      "../../node_modules/.pnpm/@prisma+client@*/node_modules/@prisma/client/**",
+      "../../packages/db/node_modules/.prisma/client/**",
+    ],
+  },
   async headers() {
     return [
       {

@@ -21,16 +21,25 @@ export default function DashboardPage() {
   const tc = useTranslations("common");
   const orgSlug = useOrgSlug();
   const utils = trpc.useUtils();
-  const { data, isLoading } = trpc.org.dashboard.useQuery();
+  const { data, isLoading, isError } = trpc.org.dashboard.useQuery();
   const skipCampaign = trpc.org.skipCampaignOnboarding.useMutation({
     onSuccess: () => utils.org.dashboard.invalidate(),
   });
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return (
       <div className="space-y-6">
         <PageHeading title={t("title")} subtitle={t("subtitle")} />
         <div className="text-lead">{tc("loading")}</div>
+      </div>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="space-y-6">
+        <PageHeading title={t("title")} subtitle={t("subtitle")} />
+        <div className="text-lead">{tc("loadError")}</div>
       </div>
     );
   }

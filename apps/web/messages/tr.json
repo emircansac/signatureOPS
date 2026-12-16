@@ -15,6 +15,7 @@
     "edit": "Düzenle",
     "create": "Oluştur",
     "loading": "Yükleniyor...",
+    "loadError": "Panel yüklenemedi. Sayfayı yenilemeyi dene.",
     "actions": "İşlemler",
     "name": "Ad",
     "status": "Durum",

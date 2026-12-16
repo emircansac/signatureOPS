@@ -15,6 +15,7 @@
     "edit": "Edit",
     "create": "Create",
     "loading": "Loading...",
+    "loadError": "The panel could not load. Try refreshing the page.",
     "actions": "Actions",
     "name": "Name",
     "status": "Status",

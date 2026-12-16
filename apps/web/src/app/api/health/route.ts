@@ -4,7 +4,8 @@ export async function GET() {
   try {
     await prisma.$queryRaw`SELECT 1`;
     return Response.json({ ok: true, db: "up" });
-  } catch {
+  } catch (error) {
+    console.error("health db down", error);
     return Response.json({ ok: false, db: "down" }, { status: 503 });
   }
 }
