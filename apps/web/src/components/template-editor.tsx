@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
   ArrowDown,
@@ -18,6 +18,7 @@ import { BlockConfig } from "@/components/block-config";
 import { EmailComposePreview } from "@/components/email-compose-preview";
 import { SavedSignatureStrips } from "@/components/saved-signature-strips";
 import { copySignatureHtml } from "@/lib/copy-signature";
+import { pickPreviewUserForTemplate } from "@/lib/preview-user-for-template";
 import { LintScoreBar } from "@/components/lint-score-bar";
 import { Button, Card, Input, Label, Select } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -137,8 +138,15 @@ export function TemplateEditor({
   const { data: users } = trpc.users.list.useQuery();
   const { data: identity } = trpc.identity.get.useQuery();
   const [previewUserId, setPreviewUserId] = useState<string>("");
+  const [previewUserTouched, setPreviewUserTouched] = useState(false);
   const [copied, setCopied] = useState<"rich" | "source" | false>(false);
   const [rightTab, setRightTab] = useState<"preview" | "saved">("preview");
+
+  useEffect(() => {
+    if (previewUserTouched || !users?.length) return;
+    const picked = pickPreviewUserForTemplate(name, users);
+    setPreviewUserId(picked?.id ?? users[0]?.id ?? "");
+  }, [name, users, previewUserTouched]);
 
   const { data: preview } = trpc.templates.compilePreview.useQuery(
     { definition, userId: previewUserId || users?.[0]?.id || "", templateId },
@@ -411,7 +419,10 @@ export function TemplateEditor({
                 <Label>{t("previewUser")}</Label>
                 <Select
                   value={previewUserId || users?.[0]?.id || ""}
-                  onChange={(e) => setPreviewUserId(e.target.value)}
+                  onChange={(e) => {
+                    setPreviewUserTouched(true);
+                    setPreviewUserId(e.target.value);
+                  }}
                 >
                   {users?.map((u) => (
                     <option key={u.id} value={u.id}>

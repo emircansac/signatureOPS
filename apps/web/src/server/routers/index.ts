@@ -17,6 +17,7 @@ import { joinableEmailDomain, normalizeEmail } from "@/lib/email-domain";
 import { findMatchingJoinOrg, joinMatchingOrg } from "../lib/join-org";
 import { compileUserSignature, parseJson } from "../lib/compile-user-signature";
 import { compileTemplatePreview } from "../lib/compile-template-preview";
+import { pickPreviewUserForTemplate } from "@/lib/preview-user-for-template";
 import { isReservedSlug, SlugSchema, slugify } from "@/lib/slug";
 import { isOrgIntroComplete, isPersonTitleComplete } from "@/lib/onboarding";
 import {
@@ -376,9 +377,9 @@ export const templatesRouter = router({
     ]);
     if (!org) throw new TRPCError({ code: "NOT_FOUND" });
 
-    const previewUser = users[0];
     return templates.map((template) => {
       const usedIn = namesUsingTemplate(template.id, rules, campaigns);
+      const previewUser = pickPreviewUserForTemplate(template.name, users);
       let html = "";
       if (previewUser) {
         try {
